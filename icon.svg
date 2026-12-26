@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFE6D4"/>
+      <stop offset="55%" stop-color="#FFF7F0"/>
+      <stop offset="100%" stop-color="#FFDCE8"/>
+    </linearGradient>
+    <linearGradient id="hat" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFE6A8"/>
+      <stop offset="100%" stop-color="#F5C469"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <!-- 小装饰 -->
+  <circle cx="92" cy="112" r="10" fill="#FF9A8B" opacity="0.6"/>
+  <circle cx="424" cy="128" r="8" fill="#5BC8AF" opacity="0.6"/>
+  <circle cx="408" cy="396" r="11" fill="#F69AC1" opacity="0.55"/>
+  <circle cx="98" cy="374" r="7" fill="#F8C86A" opacity="0.65"/>
+
+  <g transform="translate(0, 14)">
+    <!-- 斗笠小红绳（放在脑袋后面，优雅贴着脸颊外侧） -->
+    <path d="M132,174 Q112,290 156,368" fill="none" stroke="#F46D5E" stroke-width="10" stroke-linecap="round"/>
+    <path d="M380,174 Q400,290 356,368" fill="none" stroke="#F46D5E" stroke-width="10" stroke-linecap="round"/>
+    <!-- 小蝴蝶结挂坠在帽带下 -->
+    <circle cx="256" cy="404" r="9" fill="#F46D5E" opacity="0"/>
+
+    <!-- 圆滚滚脑袋 -->
+    <ellipse cx="256" cy="304" rx="140" ry="116" fill="#FFFDF9" stroke="#5E4B43" stroke-width="13"/>
+
+    <!-- 小耳朵（可爱地从斗笠下方两边露出来） -->
+    <polygon points="148,236 124,166 196,204" fill="#FFFDF9" stroke="#5E4B43" stroke-width="12" stroke-linejoin="round"/>
+    <polygon points="364,236 388,166 316,204" fill="#FFFDF9" stroke="#5E4B43" stroke-width="12" stroke-linejoin="round"/>
+    <polygon points="156,222 140,180 182,205" fill="#FFB8C6"/>
+    <polygon points="356,222 372,180 330,205" fill="#FFB8C6"/>
+
+    <!-- 越南斗笠 nón lá（稍微抬高一点，露出小猫耳朵和圆圆额头） -->
+    <polygon points="256,56 76,174 436,174" fill="url(#hat)" stroke="#5E4B43" stroke-width="13" stroke-linejoin="round"/>
+    <path d="M136,144 L256,56 L376,144" fill="none" stroke="#DEA952" stroke-width="6.5" stroke-linecap="round"/>
+    <path d="M196,174 L256,56 L316,174" fill="none" stroke="#DEA952" stroke-width="6.5" stroke-linecap="round"/>
+    <circle cx="256" cy="56" r="13" fill="#F46D5E"/>
+
+    <!-- 腮红 -->
+    <ellipse cx="168" cy="326" rx="28" ry="16" fill="#FFA8B8" opacity="0.8"/>
+    <ellipse cx="344" cy="326" rx="28" ry="16" fill="#FFA8B8" opacity="0.8"/>
+
+    <!-- 笑眯眯眼睛（完全干净不被遮挡） -->
+    <path d="M178,296 Q200,270 222,296" fill="none" stroke="#5E4B43" stroke-width="12" stroke-linecap="round"/>
+    <path d="M290,296 Q312,270 334,296" fill="none" stroke="#5E4B43" stroke-width="12" stroke-linecap="round"/>
+
+    <!-- 小胡须 -->
+    <path d="M114,308 L138,314" stroke="#C8B6AD" stroke-width="7" stroke-linecap="round"/>
+    <path d="M114,332 L138,328" stroke="#C8B6AD" stroke-width="7" stroke-linecap="round"/>
+    <path d="M398,308 L374,314" stroke="#C8B6AD" stroke-width="7" stroke-linecap="round"/>
+    <path d="M398,332 L374,328" stroke="#C8B6AD" stroke-width="7" stroke-linecap="round"/>
+
+    <!-- 小鼻子与开心嘴巴 -->
+    <ellipse cx="256" cy="316" rx="10" ry="7.5" fill="#F48B94"/>
+    <path d="M228,334 Q256,362 284,334" fill="none" stroke="#5E4B43" stroke-width="11" stroke-linecap="round"/>
+
+    <!-- 胖乎乎小爪爪 -->
+    <ellipse cx="204" cy="414" rx="29" ry="19" fill="#FFFDF9" stroke="#5E4B43" stroke-width="11"/>
+    <ellipse cx="308" cy="414" rx="29" ry="19" fill="#FFFDF9" stroke="#5E4B43" stroke-width="11"/>
+  </g>
+</svg>

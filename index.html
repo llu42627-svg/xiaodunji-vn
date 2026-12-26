@@ -1,0 +1,2122 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+  <meta name="description" content="小盾记：简约可爱的离线越南旅行记账与越南盾人民币换算小工具，自动生成消费占比表、地点占比表与非必要消费清单。" />
+  <meta name="theme-color" content="#FFF7F0" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#1C1917" media="(prefers-color-scheme: dark)" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="小盾记" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+  <title>小盾记 · 可爱越南旅行记账</title>
+  <style>
+    :root {
+      --bg: #FFF7F0;
+      --bg-accent: #FFEFE2;
+      --card: #FFFFFF;
+      --fg: #3B2F2A;
+      --muted: #8C7A72;
+      --border: #F1E3D8;
+      --shadow: 0 8px 24px -14px rgba(94, 75, 67, 0.22);
+      --peach-1: #FF9480;
+      --peach-2: #F46D5E;
+      --mint-1: #42C9A2;
+      --mint-2: #24A17E;
+      --berry-1: #F78CB9;
+      --berry-2: #E45E99;
+      --sky-1: #62BEF0;
+      --sky-2: #3A9AD6;
+      --tint-peach: rgba(244, 109, 94, 0.12);
+      --tint-peach-b: rgba(244, 109, 94, 0.26);
+      --tint-mint: rgba(36, 161, 126, 0.12);
+      --tint-mint-b: rgba(36, 161, 126, 0.26);
+      --tint-berry: rgba(228, 94, 153, 0.12);
+      --tint-berry-b: rgba(228, 94, 153, 0.26);
+      --tint-sky: rgba(58, 154, 214, 0.12);
+      --tint-sky-b: rgba(58, 154, 214, 0.26);
+      --tint-honey: rgba(245, 176, 65, 0.16);
+      --tint-honey-b: rgba(245, 176, 65, 0.34);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #1B1816;
+        --bg-accent: #241F1C;
+        --card: #26211E;
+        --fg: #F7EFEA;
+        --muted: #B6A49B;
+        --border: #3B322D;
+        --shadow: 0 10px 28px -12px rgba(0, 0, 0, 0.55);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      overflow-x: hidden;
+      background-color: var(--bg);
+      color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      border: 0;
+      background: none;
+      padding: 0;
+      cursor: pointer;
+    }
+
+    .app {
+      max-width: 440px;
+      margin: 0 auto;
+      padding: max(14px, env(safe-area-inset-top)) 16px calc(98px + env(safe-area-inset-bottom));
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 顶部栏 */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--peach-1), var(--peach-2));
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px -4px rgba(244, 109, 94, 0.45);
+    }
+    .brand-title {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 0;
+      line-height: 1.15;
+    }
+    .brand-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 2px 0 0;
+      line-height: 1.15;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .offline-dot {
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #24A17E;
+    }
+    .rate-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--tint-sky);
+      border: 1px solid var(--tint-sky-b);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--fg);
+      white-space: nowrap;
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 提示条 */
+    .banner {
+      border-radius: 18px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--tint-honey);
+      border: 1px solid var(--tint-honey-b);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .banner-btn {
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* 通用卡片与按钮 */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .stack-sm {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .btn-tap {
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), filter 0.14s ease;
+      user-select: none;
+    }
+    .btn-tap:active {
+      transform: scale(0.95);
+    }
+    .btn-peach, .chip.btn-peach {
+      background: linear-gradient(135deg, var(--peach-1), var(--peach-2));
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 6px 16px -6px rgba(244, 109, 94, 0.5);
+    }
+    .btn-mint, .chip.btn-mint {
+      background: linear-gradient(135deg, var(--mint-1), var(--mint-2));
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 6px 14px -6px rgba(36, 161, 126, 0.45);
+    }
+    .btn-berry, .chip.btn-berry {
+      background: linear-gradient(135deg, var(--berry-1), var(--berry-2));
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 6px 14px -6px rgba(228, 94, 153, 0.45);
+    }
+    .btn-sky, .chip.btn-sky {
+      background: linear-gradient(135deg, var(--sky-1), var(--sky-2));
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 6px 14px -6px rgba(58, 154, 214, 0.45);
+    }
+    .tint-peach, .chip.tint-peach { background: var(--tint-peach); border: 1px solid var(--tint-peach-b); }
+    .tint-mint, .chip.tint-mint { background: var(--tint-mint); border: 1px solid var(--tint-mint-b); }
+    .tint-berry, .chip.tint-berry { background: var(--tint-berry); border: 1px solid var(--tint-berry-b); }
+    .tint-sky, .chip.tint-sky { background: var(--tint-sky); border: 1px solid var(--tint-sky-b); }
+    .tint-honey, .chip.tint-honey { background: var(--tint-honey); border: 1px solid var(--tint-honey-b); }
+
+    .hidden { display: none !important; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .muted { color: var(--muted); }
+    .text-xs { font-size: 12px; }
+    .text-sm { font-size: 13px; }
+    .fw-bold { font-weight: 700; }
+    .fw-heavy { font-weight: 800; }
+
+    /* Tab 切换动画 */
+    .tab-panel { display: none; }
+    .tab-panel.active {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      animation: fadeUp 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 斗笠小猫卡片 */
+    .mascot-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px;
+    }
+    .mascot-btn {
+      width: 78px;
+      height: 78px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, rgba(255, 230, 212, 0.72), rgba(255, 220, 232, 0.72));
+      border: 1px solid var(--tint-honey-b);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .mascot-svg {
+      width: 66px;
+      height: 66px;
+    }
+    .cat-idle { animation: floatSoft 3.2s ease-in-out infinite; }
+    @keyframes floatSoft {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-3px); }
+    }
+    .cat-hop { animation: catHop 0.48s cubic-bezier(0.22, 1, 0.36, 1); }
+    @keyframes catHop {
+      0% { transform: translateY(0) scale(1, 1); }
+      28% { transform: translateY(-9px) scale(0.96, 1.05); }
+      55% { transform: translateY(0) scale(1.06, 0.94); }
+      78% { transform: translateY(-3px) scale(0.99, 1.02); }
+      100% { transform: translateY(0) scale(1, 1); }
+    }
+    .mascot-body {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .mascot-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .mini-total {
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+    }
+    .bubble {
+      margin: 0;
+      padding: 8px 11px;
+      border-radius: 16px;
+      border-top-left-radius: 4px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    /* 表单控件 */
+    .cur-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .seg-pill {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 999px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+    .seg-btn {
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--muted);
+    }
+    .seg-btn.active {
+      background: linear-gradient(135deg, var(--peach-1), var(--peach-2));
+      color: #fff;
+    }
+    .amount-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .amount-sym {
+      position: absolute;
+      left: 15px;
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--muted);
+    }
+    .amount-input {
+      width: 100%;
+      height: 58px;
+      padding: 0 14px 0 40px;
+      border-radius: 18px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      outline: none;
+    }
+    .amount-input:focus, .field:focus {
+      border-color: var(--peach-2);
+      box-shadow: 0 0 0 3px rgba(244, 109, 94, 0.16);
+    }
+    .h-scroll {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .h-scroll::-webkit-scrollbar { display: none; }
+
+    .chip {
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .chip-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .need-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .need-btn {
+      height: 42px;
+      border-radius: 16px;
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .need-btn.must-active {
+      background: linear-gradient(135deg, var(--mint-1), var(--mint-2));
+      border-color: transparent;
+      color: #fff;
+    }
+    .need-btn.opt-active {
+      background: linear-gradient(135deg, var(--berry-1), var(--berry-2));
+      border-color: transparent;
+      color: #fff;
+    }
+    .field {
+      height: 40px;
+      padding: 0 12px;
+      border-radius: 13px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      outline: none;
+      width: 100%;
+    }
+    .date-note-row {
+      display: grid;
+      grid-template-columns: 2fr 3fr;
+      gap: 8px;
+    }
+    .submit-btn {
+      width: 100%;
+      height: 48px;
+      border-radius: 16px;
+      font-size: 14px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    /* 记录行 */
+    .rec-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      border-radius: 16px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+    .rec-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+    .rec-mid {
+      flex: 1;
+      min-width: 0;
+    }
+    .rec-title {
+      font-size: 13px;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .rec-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 3px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .tag-btn {
+      padding: 1px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--fg);
+    }
+    .rec-right {
+      text-align: right;
+      flex-shrink: 0;
+    }
+    .rec-cny {
+      font-size: 14px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      margin: 0;
+    }
+    .rec-vnd {
+      font-size: 12px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      margin: 1px 0 0;
+    }
+    .del-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      font-size: 16px;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    /* 换算页 */
+    .conv-box {
+      border-radius: 18px;
+      padding: 14px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+    .conv-box.out {
+      background: var(--tint-sky);
+      border-color: var(--tint-sky-b);
+    }
+    .conv-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .conv-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .conv-input {
+      flex: 1;
+      min-width: 0;
+      background: transparent;
+      border: 0;
+      outline: none;
+      font-size: 26px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+    .conv-swap-wrap {
+      display: flex;
+      justify-content: center;
+      margin: -18px 0;
+      position: relative;
+      z-index: 2;
+    }
+    .conv-swap {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      font-size: 18px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .spin-once { animation: swapSpin 0.38s ease; }
+    @keyframes swapSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .cheat-btn {
+      text-align: left;
+      padding: 10px;
+      border-radius: 14px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+
+    /* 统计页 */
+    .big-num {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 2px 0;
+      font-variant-numeric: tabular-nums;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+    }
+    .dual-bar {
+      width: 100%;
+      height: 14px;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+    .dual-bar > div {
+      height: 100%;
+      transition: width 0.3s ease;
+    }
+    .donut-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .donut-svg {
+      width: 112px;
+      height: 112px;
+      flex-shrink: 0;
+    }
+    .legend {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12px;
+    }
+    .table-wrap {
+      overflow-x: auto;
+    }
+    table.sum-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    table.sum-table th {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      padding: 9px 6px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    table.sum-table th.num, table.sum-table td.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    table.sum-table td {
+      font-size: 13px;
+      padding: 9px 6px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    table.sum-table tr:last-child td {
+      border-bottom: none;
+    }
+    .day-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+    }
+    .day-track {
+      flex: 1;
+      height: 11px;
+      border-radius: 999px;
+      background: var(--bg);
+      overflow: hidden;
+    }
+    .day-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--peach-1), var(--peach-2));
+    }
+
+    /* 底部导航 */
+    .dock {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
+      padding: 0 16px max(12px, env(safe-area-inset-bottom));
+      pointer-events: none;
+    }
+    .dock-inner {
+      max-width: 408px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 6px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.22);
+      pointer-events: auto;
+    }
+    .nav-btn {
+      padding: 8px 4px;
+      border-radius: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      color: var(--muted);
+    }
+    .nav-btn.active {
+      background: var(--tint-peach);
+      border: 1px solid var(--tint-peach-b);
+      color: var(--fg);
+    }
+    .nav-icon { font-size: 16px; line-height: 1.1; }
+    .nav-lbl { font-size: 12px; font-weight: 700; }
+
+    /* 漂浮爱心 & Toast & Modal */
+    .float-heart {
+      position: fixed;
+      pointer-events: none;
+      z-index: 60;
+      font-size: 16px;
+      animation: heartPop 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes heartPop {
+      0% { opacity: 1; transform: translate(0, 0) scale(0.7); }
+      100% { opacity: 0; transform: translate(var(--hx), var(--hy)) scale(1.25) rotate(var(--hr)); }
+    }
+    .toast {
+      position: fixed;
+      top: max(14px, env(safe-area-inset-top));
+      left: 50%;
+      transform: translate(-50%, -10px);
+      z-index: 70;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #fff;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+      box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.28);
+    }
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 65;
+      background: rgba(0, 0, 0, 0.4);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-box {
+      width: 100%;
+      max-width: 320px;
+      text-align: center;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 800;
+    }
+    p { margin: 0; }
+    .row-between {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .link-btn {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--peach-2);
+    }
+    .link-sky {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--sky-2);
+    }
+    .empty-box {
+      text-align: center;
+      padding: 28px 16px;
+    }
+    .install-tip {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <div class="brand-icon">✿</div>
+        <div>
+          <h1 class="brand-title">小盾记</h1>
+          <p class="brand-sub"><span class="offline-dot"></span><span>离线可用 · 越南旅行记账</span></p>
+        </div>
+      </div>
+      <button id="header-rate-pill" type="button" class="btn-tap rate-pill">
+        ¥1 ≈ <span id="header-rate-val">3,875</span>₫
+      </button>
+    </header>
+
+    <div id="demo-banner" class="banner hidden">
+      <span>🐾 当前是演示账单，方便预览效果</span>
+      <button id="clear-demo-btn" type="button" class="btn-tap banner-btn">清空开始记</button>
+    </div>
+
+    <main>
+      <!-- 1. 记一笔 -->
+      <section id="panel-add" class="tab-panel active" aria-label="记一笔">
+        <div class="card mascot-card">
+          <button id="mascot-btn" type="button" class="btn-tap mascot-btn" aria-label="摸摸斗笠小猫米糕">
+            <svg id="mascot-svg" class="mascot-svg cat-idle" viewBox="0 0 120 120" aria-hidden="true">
+              <!-- 帽带放在耳朵和脸颊外侧 -->
+              <path d="M27,44 Q21,73 34,94" fill="none" stroke="#F46D5E" stroke-width="3.2" stroke-linecap="round"/>
+              <path d="M93,44 Q99,73 86,94" fill="none" stroke="#F46D5E" stroke-width="3.2" stroke-linecap="round"/>
+              <!-- 脑袋 -->
+              <ellipse cx="60" cy="75" rx="35" ry="29" fill="#FFFDF9" stroke="#5E4B43" stroke-width="3.5"/>
+              <!-- 露出的小耳朵 -->
+              <polygon points="33,57 27,39 45,49" fill="#FFFDF9" stroke="#5E4B43" stroke-width="3.2" stroke-linejoin="round"/>
+              <polygon points="87,57 93,39 75,49" fill="#FFFDF9" stroke="#5E4B43" stroke-width="3.2" stroke-linejoin="round"/>
+              <polygon points="35,54 31,43 42,50" fill="#FFB8C6"/>
+              <polygon points="85,54 89,43 78,50" fill="#FFB8C6"/>
+              <!-- 越南斗笠 -->
+              <polygon points="60,13 15,43 105,43" fill="#FBE09B" stroke="#5E4B43" stroke-width="3.5" stroke-linejoin="round"/>
+              <path d="M30,36 L60,13 L90,36" fill="none" stroke="#DDA952" stroke-width="2" stroke-linecap="round"/>
+              <path d="M45,43 L60,13 L75,43" fill="none" stroke="#DDA952" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="60" cy="13" r="3.6" fill="#F46D5E"/>
+              <!-- 腮红 -->
+              <ellipse cx="38" cy="81" rx="7" ry="4" fill="#FFA8B8" opacity="0.8"/>
+              <ellipse cx="82" cy="81" rx="7" ry="4" fill="#FFA8B8" opacity="0.8"/>
+              <!-- 胡须 -->
+              <path d="M24,76 L31,78 M24,82 L31,81 M96,76 L89,78 M96,82 L89,81" stroke="#C8B6AD" stroke-width="2" stroke-linecap="round"/>
+              <!-- 表情 -->
+              <g id="cat-face-normal">
+                <circle cx="46" cy="73" r="3.8" fill="#5E4B43"/>
+                <circle cx="47.3" cy="71.6" r="1.2" fill="#FFFFFF"/>
+                <circle cx="74" cy="73" r="3.8" fill="#5E4B43"/>
+                <circle cx="75.3" cy="71.6" r="1.2" fill="#FFFFFF"/>
+                <ellipse cx="60" cy="78" rx="2.6" ry="2" fill="#F48B94"/>
+                <path d="M53,83 Q60,89 67,83" fill="none" stroke="#5E4B43" stroke-width="2.8" stroke-linecap="round"/>
+              </g>
+              <g id="cat-face-happy" class="hidden">
+                <path d="M40,74 Q46,67 52,74" fill="none" stroke="#5E4B43" stroke-width="3.2" stroke-linecap="round"/>
+                <path d="M68,74 Q74,67 80,74" fill="none" stroke="#5E4B43" stroke-width="3.2" stroke-linecap="round"/>
+                <ellipse cx="60" cy="78" rx="2.6" ry="2" fill="#F48B94"/>
+                <path d="M52,83 Q60,91 68,83" fill="none" stroke="#5E4B43" stroke-width="2.8" stroke-linecap="round"/>
+              </g>
+              <g id="cat-face-wink" class="hidden">
+                <circle cx="46" cy="73" r="3.8" fill="#5E4B43"/>
+                <circle cx="47.3" cy="71.6" r="1.2" fill="#FFFFFF"/>
+                <path d="M68,73 Q74,68 80,73" fill="none" stroke="#5E4B43" stroke-width="3.2" stroke-linecap="round"/>
+                <ellipse cx="60" cy="78" rx="2.6" ry="2" fill="#F48B94"/>
+                <path d="M53,83 Q60,89 67,83" fill="none" stroke="#5E4B43" stroke-width="2.8" stroke-linecap="round"/>
+              </g>
+              <!-- 小爪爪 -->
+              <ellipse cx="47" cy="102" rx="7.5" ry="4.8" fill="#FFFDF9" stroke="#5E4B43" stroke-width="2.8"/>
+              <ellipse cx="73" cy="102" rx="7.5" ry="4.8" fill="#FFFDF9" stroke="#5E4B43" stroke-width="2.8"/>
+              <path id="cat-spark" d="M102,58 C102,53 96,53 96,58 C96,62 102,66 102,66 C102,66 108,62 108,58 C108,53 102,53 102,58 Z" fill="#F46D5E" opacity="0"/>
+            </svg>
+          </button>
+          <div class="mascot-body">
+            <div class="mascot-top">
+              <span class="text-xs fw-heavy">米糕 · 陪你记账</span>
+              <span id="mini-total-badge" class="mini-total tint-peach">共 ¥0</span>
+            </div>
+            <p id="mascot-msg" class="bubble">点点我的斗笠，断网也能记账喵～</p>
+          </div>
+        </div>
+
+        <form id="expense-form" class="card stack" novalidate>
+          <div class="stack-sm">
+            <div class="cur-row">
+              <div class="seg-pill" role="group" aria-label="输入币种">
+                <button type="button" data-cur="VND" class="cur-btn seg-btn active">₫ 越南盾</button>
+                <button type="button" data-cur="CNY" class="cur-btn seg-btn">¥ 人民币</button>
+              </div>
+              <span id="form-convert-preview" class="text-xs fw-bold muted tabular">≈ ¥0.00</span>
+            </div>
+            <div class="amount-box">
+              <span id="form-cur-symbol" class="amount-sym">₫</span>
+              <input id="form-amount" type="number" inputmode="decimal" step="any" min="0" placeholder="0" aria-label="消费金额" class="amount-input" />
+            </div>
+            <div id="vnd-quick-keys" class="h-scroll">
+              <button type="button" data-vnd="mul1000" class="vnd-chip btn-tap chip tint-honey">×1000 (k)</button>
+              <button type="button" data-vnd="30000" class="vnd-chip btn-tap chip tabular">30k</button>
+              <button type="button" data-vnd="50000" class="vnd-chip btn-tap chip tabular">50k</button>
+              <button type="button" data-vnd="100000" class="vnd-chip btn-tap chip tabular">100k</button>
+              <button type="button" data-vnd="200000" class="vnd-chip btn-tap chip tabular">200k</button>
+              <button type="button" data-vnd="500000" class="vnd-chip btn-tap chip tabular">500k</button>
+              <button type="button" data-vnd="clear" class="vnd-chip btn-tap chip muted">清零</button>
+            </div>
+          </div>
+
+          <div class="need-grid" role="group" aria-label="消费性质">
+            <button id="need-btn-must" type="button" data-need="must" class="need-btn btn-tap must-active" aria-pressed="true">🌱 必须花的</button>
+            <button id="need-btn-optional" type="button" data-need="optional" class="need-btn btn-tap" aria-pressed="false">🍬 可省 / 小放纵</button>
+          </div>
+
+          <div class="stack-sm">
+            <p class="text-xs fw-bold muted">花在哪类了？</p>
+            <div id="cat-grid" class="chip-wrap"></div>
+          </div>
+
+          <div class="stack-sm">
+            <div class="row-between">
+              <p class="text-xs fw-bold muted">在哪个地方？（统计地点占比）</p>
+              <button id="custom-city-toggle" type="button" class="btn-tap link-sky">+ 自定义</button>
+            </div>
+            <div id="city-chips" class="h-scroll"></div>
+            <input id="custom-city-input" type="text" maxlength="12" placeholder="输入城市或地点，如：富国岛、机场（回车确认）" class="field hidden" />
+          </div>
+
+          <div class="date-note-row">
+            <input id="form-date" type="date" aria-label="消费日期" class="field tabular" />
+            <input id="form-note" type="text" maxlength="36" placeholder="备注，如：火车街蛋咖啡" aria-label="消费备注" class="field" />
+          </div>
+
+          <button id="form-submit-btn" type="submit" class="btn-tap btn-peach submit-btn">
+            <span>记下这一笔</span><span>✿</span>
+          </button>
+        </form>
+
+        <div class="card stack-sm">
+          <div class="row-between">
+            <span class="text-xs fw-heavy">刚刚记下的</span>
+            <button type="button" data-goto="list" class="goto-btn btn-tap link-btn">查看全部明细 →</button>
+          </div>
+          <div id="recent-list" class="stack-sm"></div>
+        </div>
+      </section>
+
+      <!-- 2. 换算 -->
+      <section id="panel-conv" class="tab-panel" aria-label="越南盾人民币换算">
+        <div class="card stack">
+          <div class="row-between">
+            <div>
+              <h2>越南盾 ⇄ 人民币</h2>
+              <p class="text-xs muted" style="margin-top:2px">参考汇率可随时改成你实际换汇的汇率</p>
+            </div>
+            <span style="font-size:24px">🪙</span>
+          </div>
+
+          <div>
+            <div class="conv-box">
+              <div class="conv-head">
+                <span id="conv-top-label">越南盾 VND</span>
+                <span id="conv-top-flag">🇻🇳</span>
+              </div>
+              <div class="conv-line">
+                <span id="conv-top-sym" style="font-size:20px;font-weight:800;color:var(--muted)">₫</span>
+                <input id="conv-top-input" type="number" inputmode="decimal" step="any" value="100000" aria-label="输入待换算金额" class="conv-input" />
+              </div>
+            </div>
+
+            <div class="conv-swap-wrap">
+              <button id="conv-swap-btn" type="button" class="btn-tap btn-sky conv-swap" aria-label="切换换算方向">⇅</button>
+            </div>
+
+            <div class="conv-box out">
+              <div class="conv-head">
+                <span id="conv-bot-label">人民币 RMB</span>
+                <span id="conv-bot-flag">🇨🇳</span>
+              </div>
+              <div class="conv-line">
+                <span id="conv-bot-sym" style="font-size:20px;font-weight:800">¥</span>
+                <div id="conv-bot-output" class="conv-input">25.81</div>
+              </div>
+            </div>
+          </div>
+
+          <div id="conv-quick-row" class="h-scroll"></div>
+          <button id="conv-to-add-btn" type="button" class="btn-tap btn-peach submit-btn" style="height:44px;font-size:13px">用这个金额去记一笔 ✿</button>
+        </div>
+
+        <div class="card stack-sm">
+          <div class="row-between">
+            <span class="text-xs fw-heavy">当前使用汇率</span>
+            <button id="rate-edit-toggle" type="button" class="btn-tap link-sky">手动修改</button>
+          </div>
+          <p class="fw-heavy tabular" style="font-size:15px">¥1 RMB = <span id="rate-display-num">3,875</span> ₫ VND</p>
+          <p class="text-xs muted tabular">10,000 ₫ ≈ ¥<span id="rate-display-10k">2.58</span> · 参考中间价（2026年12月）</p>
+          <div id="rate-edit-box" class="hidden" style="display:flex;gap:8px;padding-top:8px;border-top:1px solid var(--border)">
+            <input id="rate-custom-input" type="number" inputmode="decimal" min="100" max="20000" step="1" placeholder="例如：3875" aria-label="自定义汇率" class="field tabular" style="flex:1" />
+            <button id="rate-save-btn" type="button" class="btn-tap btn-sky chip" style="height:40px;padding:0 14px;border:0">保存</button>
+            <button id="rate-reset-btn" type="button" class="btn-tap chip" style="height:40px;padding:0 12px">恢复</button>
+          </div>
+        </div>
+
+        <div class="card stack-sm">
+          <p class="text-xs fw-heavy">街边价格速查卡（点一下填入换算）</p>
+          <div id="price-cheat-grid" class="grid-2"></div>
+        </div>
+      </section>
+
+      <!-- 3. 明细 -->
+      <section id="panel-list" class="tab-panel" aria-label="账单明细">
+        <div class="card stack-sm">
+          <div style="display:flex;gap:8px">
+            <input id="list-search" type="text" placeholder="搜备注、分类或地点..." aria-label="搜索账单" class="field" style="flex:1" />
+            <select id="list-city-filter" aria-label="按地点筛选" class="field" style="width:108px">
+              <option value="all">全部地点</option>
+            </select>
+          </div>
+          <div class="row-between">
+            <div style="display:flex;gap:6px" role="group" aria-label="筛选消费性质">
+              <button type="button" data-lf="all" class="lf-btn btn-tap chip">全部</button>
+              <button type="button" data-lf="must" class="lf-btn btn-tap chip">🌱 必须</button>
+              <button type="button" data-lf="optional" class="lf-btn btn-tap chip">🍬 可省</button>
+            </div>
+            <span id="list-count-text" class="text-xs muted tabular">0 笔</span>
+          </div>
+        </div>
+
+        <div id="ledger-groups" class="stack"></div>
+
+        <div id="ledger-empty" class="card empty-box hidden">
+          <p style="font-size:28px;margin-bottom:6px">🐱</p>
+          <p class="fw-bold">还没有匹配的记录喵</p>
+          <p class="text-xs muted" style="margin-top:4px">换个筛选条件，或者去记一笔新开销吧</p>
+        </div>
+      </section>
+
+      <!-- 4. 汇总表 -->
+      <section id="panel-stats" class="tab-panel" aria-label="花费汇总表与统计">
+        <div class="card stack">
+          <div class="row-between" style="align-items:flex-start">
+            <div>
+              <p class="text-xs fw-bold muted">本次旅行总花费</p>
+              <p id="st-total-cny" class="big-num">¥0.00</p>
+              <p id="st-total-vnd" class="text-xs muted tabular">约 0 ₫</p>
+            </div>
+            <span id="st-mood-badge" class="tint-mint" style="padding:6px 11px;border-radius:14px;font-size:12px;font-weight:800;white-space:nowrap">🐱 理性小能手</span>
+          </div>
+          <div class="grid-3">
+            <div>
+              <p class="text-xs muted">总笔数</p>
+              <p id="st-count" class="fw-heavy tabular" style="margin-top:2px">0 笔</p>
+            </div>
+            <div>
+              <p class="text-xs muted">记录天数</p>
+              <p id="st-days" class="fw-heavy tabular" style="margin-top:2px">0 天</p>
+            </div>
+            <div>
+              <p class="text-xs muted">日均花费</p>
+              <p id="st-avg" class="fw-heavy tabular" style="margin-top:2px">¥0</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card stack-sm">
+          <div class="row-between">
+            <h2>🌱 必须花 vs 🍬 不必要消费</h2>
+            <span id="st-opt-pct-pill" class="text-xs fw-bold muted tabular">可省占 0%</span>
+          </div>
+          <div class="dual-bar">
+            <div id="bar-must" style="width:50%;background:#34B38A"></div>
+            <div id="bar-opt" style="width:50%;background:#F073AA"></div>
+          </div>
+          <div class="grid-2">
+            <div class="tint-mint" style="border-radius:16px;padding:12px">
+              <p class="text-xs fw-bold">🌱 必须花的</p>
+              <p id="st-must-cny" class="fw-heavy tabular" style="font-size:18px;margin-top:2px">¥0.00</p>
+              <p id="st-must-meta" class="text-xs muted tabular">0 笔 · 0%</p>
+            </div>
+            <div class="tint-berry" style="border-radius:16px;padding:12px">
+              <p class="text-xs fw-bold">🍬 可省 / 不必要</p>
+              <p id="st-opt-cny" class="fw-heavy tabular" style="font-size:18px;margin-top:2px">¥0.00</p>
+              <p id="st-opt-meta" class="text-xs muted tabular">0 笔 · 0%</p>
+            </div>
+          </div>
+          <p id="st-cat-comment" class="bubble" style="border-top-left-radius:16px">记几笔后，米糕会帮你算出哪些钱花得最值～</p>
+        </div>
+
+        <div class="card stack-sm">
+          <h2>📊 分类消费占比表</h2>
+          <div class="donut-row">
+            <svg id="cat-donut" class="donut-svg" viewBox="0 0 120 120" aria-label="消费分类环形图"></svg>
+            <div id="cat-legend" class="legend"></div>
+          </div>
+          <div class="table-wrap">
+            <table class="sum-table">
+              <thead>
+                <tr><th>分类</th><th class="num">笔数</th><th class="num">金额(¥)</th><th class="num">占比</th></tr>
+              </thead>
+              <tbody id="cat-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card stack-sm">
+          <h2>📍 地点消费占比表</h2>
+          <div class="table-wrap">
+            <table class="sum-table">
+              <thead>
+                <tr><th>地点</th><th class="num">笔数</th><th class="num">金额(¥)</th><th class="num">占比</th></tr>
+              </thead>
+              <tbody id="city-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card stack-sm">
+          <div class="row-between">
+            <h2>🍬 不必要 / 可省消费清单</h2>
+            <span id="opt-list-sum" class="text-xs fw-heavy tabular" style="color:var(--berry-2)">共 ¥0.00</span>
+          </div>
+          <div id="opt-table-wrap" class="table-wrap">
+            <table class="sum-table">
+              <thead>
+                <tr><th>项目 / 地点</th><th class="num">金额</th><th class="num">调整</th></tr>
+              </thead>
+              <tbody id="opt-table-body"></tbody>
+            </table>
+          </div>
+          <p id="opt-empty-hint" class="text-xs muted hidden" style="text-align:center;padding:8px 0">太棒了！目前没有标记为“不必要”的消费～</p>
+        </div>
+
+        <div class="card stack-sm">
+          <h2>📅 每日花费一览</h2>
+          <div id="daily-bars" class="stack-sm"></div>
+        </div>
+
+        <div class="card stack-sm">
+          <h2>👑 单笔花费 Top 3</h2>
+          <div id="top3-list" class="stack-sm"></div>
+        </div>
+
+        <div class="card stack-sm">
+          <h2>📦 总结、导出与安装到桌面</h2>
+          <div class="grid-2">
+            <button id="copy-report-btn" type="button" class="btn-tap btn-peach submit-btn" style="height:44px;font-size:12px">📋 复制文字总结</button>
+            <button id="export-csv-btn" type="button" class="btn-tap btn-mint submit-btn" style="height:44px;font-size:12px">📑 导出 CSV 表格</button>
+          </div>
+          <button id="install-pwa-btn" type="button" class="btn-tap chip hidden" style="height:40px;width:100%">📲 一键添加到手机桌面</button>
+          <p id="install-hint" class="install-tip">
+            💡 添加到桌面小窍门：iPhone 用 Safari 点底部分享 →「添加到主屏幕」；安卓用 Chrome 菜单 →「添加到主屏幕/安装应用」，即可变成带小猫图标的离线 App！
+          </p>
+          <button id="reset-all-btn" type="button" class="btn-tap chip muted" style="height:38px;width:100%">清空全部账单重新开始</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 底部导航 -->
+  <nav class="dock" aria-label="主导航">
+    <div class="dock-inner">
+      <button type="button" data-tab="add" class="nav-btn btn-tap active" aria-current="page">
+        <span class="nav-icon">✏️</span>
+        <span class="nav-lbl">记一笔</span>
+      </button>
+      <button type="button" data-tab="conv" class="nav-btn btn-tap">
+        <span class="nav-icon">🪙</span>
+        <span class="nav-lbl">换算</span>
+      </button>
+      <button type="button" data-tab="list" class="nav-btn btn-tap">
+        <span class="nav-icon">📒</span>
+        <span class="nav-lbl">明细</span>
+      </button>
+      <button type="button" data-tab="stats" class="nav-btn btn-tap">
+        <span class="nav-icon">📊</span>
+        <span class="nav-lbl">汇总表</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- 确认弹窗 -->
+  <div id="confirm-modal" class="modal-bg hidden" role="dialog" aria-modal="true">
+    <div class="card modal-box stack">
+      <p style="font-size:28px">🐾</p>
+      <p id="confirm-text" class="fw-bold"></p>
+      <div class="grid-2">
+        <button id="confirm-cancel" type="button" class="btn-tap chip" style="height:40px">先留着</button>
+        <button id="confirm-ok" type="button" class="btn-tap btn-peach submit-btn" style="height:40px;font-size:12px">确定清空</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = 'xiaodunji_vn_v1';
+      const DEFAULT_RATE = 3875;
+
+      const CATEGORIES = [
+        { id: 'food', name: '餐饮', icon: '🍜', color: '#F47A60' },
+        { id: 'drink', name: '咖啡零食', icon: '☕', color: '#F5B041' },
+        { id: 'move', name: '交通', icon: '🚗', color: '#4DA6E0' },
+        { id: 'hotel', name: '住宿', icon: '🏨', color: '#4BB88E' },
+        { id: 'play', name: '门票游玩', icon: '🎟️', color: '#9D84E8' },
+        { id: 'shop', name: '购物伴手', icon: '🛍️', color: '#EE73A8' },
+        { id: 'other', name: '其他', icon: '📦', color: '#94A3B8' }
+      ];
+
+      const DEFAULT_CITIES = ['河内', '胡志明', '岘港', '会安', '芽庄', '大叻', '其他'];
+
+      const todayStr = () => {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      };
+      const offsetDate = (delta) => {
+        const d = new Date();
+        d.setDate(d.getDate() + delta);
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      };
+
+      const DEMO_RECORDS = [
+        { id: 'd1', amount: 1450000, currency: 'VND', cat: 'hotel', city: '河内', need: 'must', date: offsetDate(-2), note: '老城区民宿两晚' },
+        { id: 'd2', amount: 95000, currency: 'VND', cat: 'food', city: '河内', need: 'must', date: offsetDate(-2), note: '街边牛肉河粉' },
+        { id: 'd3', amount: 55000, currency: 'VND', cat: 'drink', city: '河内', need: 'optional', date: offsetDate(-2), note: '打卡火车街蛋咖啡' },
+        { id: 'd4', amount: 180000, currency: 'VND', cat: 'move', city: '岘港', need: 'must', date: offsetDate(-1), note: '机场到酒店 Grab' },
+        { id: 'd5', amount: 320000, currency: 'VND', cat: 'play', city: '会安', need: 'must', date: offsetDate(-1), note: '古镇门票+椰子船' },
+        { id: 'd6', amount: 460000, currency: 'VND', cat: 'shop', city: '会安', need: 'optional', date: offsetDate(0), note: '手工灯笼冰箱贴' },
+        { id: 'd7', amount: 138, currency: 'CNY', cat: 'shop', city: '岘港', need: 'optional', date: offsetDate(0), note: '免税店顺手买的润唇膏' }
+      ];
+
+      function loadSaved() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          return raw ? JSON.parse(raw) : null;
+        } catch { return null; }
+      }
+
+      const saved = loadSaved();
+      const state = {
+        activeTab: 'add',
+        rate: saved && Number(saved.rate) > 0 ? Number(saved.rate) : DEFAULT_RATE,
+        records: saved && Array.isArray(saved.records) ? saved.records : DEMO_RECORDS.map(x => ({ ...x })),
+        isDemo: saved ? Boolean(saved.isDemo) : true,
+        customCities: saved && Array.isArray(saved.customCities) ? saved.customCities : [],
+        formCur: 'VND',
+        formNeed: 'must',
+        formCat: 'food',
+        formCity: '河内',
+        convDir: 'VND_TO_CNY',
+        listFilterNeed: 'all',
+        listFilterCity: 'all',
+        listSearch: '',
+        petCount: 0
+      };
+
+      function persist() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            rate: state.rate,
+            records: state.records,
+            isDemo: state.isDemo,
+            customCities: state.customCities
+          }));
+        } catch {}
+      }
+
+      const toCNY = (r) => r.currency === 'CNY' ? (Number(r.amount) || 0) : (Number(r.amount) || 0) / state.rate;
+      const toVND = (r) => r.currency === 'VND' ? (Number(r.amount) || 0) : (Number(r.amount) || 0) * state.rate;
+      const fmtCNY = (n) => n.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const fmtVND = (n) => Math.round(n).toLocaleString('en-US');
+      const getCat = (id) => CATEGORIES.find(c => c.id === id) || CATEGORIES[CATEGORIES.length - 1];
+      const allCities = () => [...DEFAULT_CITIES, ...state.customCities.filter(c => !DEFAULT_CITIES.includes(c))];
+
+      let toastTimer = null;
+      function showToast(msg, tone = 'peach') {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.className = `toast btn-${tone}`;
+        el.style.opacity = '1';
+        el.style.transform = 'translate(-50%, 0)';
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transform = 'translate(-50%, -10px)';
+        }, 1900);
+      }
+
+      function popHearts(x, y, symbols = ['♥', '✦', '✿']) {
+        const colors = ['#F46D5E', '#F073AA', '#F5B041', '#3CC39B', '#5BB8EB'];
+        for (let i = 0; i < 6; i++) {
+          const s = document.createElement('span');
+          s.className = 'float-heart';
+          s.textContent = symbols[i % symbols.length];
+          s.style.left = `${x}px`;
+          s.style.top = `${y}px`;
+          s.style.color = colors[i % colors.length];
+          const angle = (-Math.PI / 2) + (Math.random() - 0.5) * 1.9;
+          const dist = 36 + Math.random() * 44;
+          s.style.setProperty('--hx', `${Math.cos(angle) * dist}px`);
+          s.style.setProperty('--hy', `${Math.sin(angle) * dist - 10}px`);
+          s.style.setProperty('--hr', `${(Math.random() - 0.5) * 50}deg`);
+          document.body.appendChild(s);
+          setTimeout(() => s.remove(), 880);
+        }
+      }
+
+      const PET_LINES = [
+        '喵呜～摸摸斗笠，旅途顺顺利利！',
+        '越南盾零好多，米糕帮你慢慢数～',
+        '开心吃喝最重要，记下来就行啦！',
+        '猜猜今天喝几杯冰咖啡合适？',
+        '离线也能打开，飞机上都能记账 ✿'
+      ];
+
+      function setCatFace(face = 'normal', message = null, hop = false) {
+        document.getElementById('cat-face-normal').classList.toggle('hidden', face !== 'normal');
+        document.getElementById('cat-face-happy').classList.toggle('hidden', face !== 'happy');
+        document.getElementById('cat-face-wink').classList.toggle('hidden', face !== 'wink');
+        if (message) document.getElementById('mascot-msg').textContent = message;
+        const svg = document.getElementById('mascot-svg');
+        const spark = document.getElementById('cat-spark');
+        if (hop) {
+          svg.classList.remove('cat-hop');
+          void svg.offsetWidth;
+          svg.classList.add('cat-hop');
+          spark.setAttribute('opacity', '1');
+          setTimeout(() => spark.setAttribute('opacity', '0'), 900);
+        }
+      }
+
+      document.getElementById('mascot-btn').addEventListener('click', (e) => {
+        state.petCount += 1;
+        const rect = e.currentTarget.getBoundingClientRect();
+        popHearts(rect.left + rect.width / 2, rect.top + 14, ['♥', '✦', '🌸']);
+        setCatFace(state.petCount % 2 === 0 ? 'wink' : 'happy', PET_LINES[state.petCount % PET_LINES.length], true);
+      });
+
+      let confirmAction = null;
+      function openConfirm(text, onOk) {
+        document.getElementById('confirm-text').textContent = text;
+        confirmAction = onOk;
+        document.getElementById('confirm-modal').classList.remove('hidden');
+      }
+      document.getElementById('confirm-cancel').addEventListener('click', () => {
+        document.getElementById('confirm-modal').classList.add('hidden');
+        confirmAction = null;
+      });
+      document.getElementById('confirm-ok').addEventListener('click', () => {
+        document.getElementById('confirm-modal').classList.add('hidden');
+        if (confirmAction) confirmAction();
+        confirmAction = null;
+      });
+
+      function switchTab(tab) {
+        state.activeTab = tab;
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === `panel-${tab}`));
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+          const active = btn.dataset.tab === tab;
+          btn.classList.toggle('active', active);
+          if (active) btn.setAttribute('aria-current', 'page');
+          else btn.removeAttribute('aria-current');
+        });
+        if (tab === 'list') renderList();
+        if (tab === 'stats') renderStats();
+        if (tab === 'conv') renderConverter();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+      document.querySelectorAll('.goto-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.goto)));
+      document.getElementById('header-rate-pill').addEventListener('click', () => {
+        switchTab('conv');
+        document.getElementById('rate-edit-box').classList.remove('hidden');
+        document.getElementById('rate-custom-input').value = String(state.rate);
+        document.getElementById('rate-custom-input').focus();
+      });
+
+      function renderDemoBanner() {
+        document.getElementById('demo-banner').classList.toggle('hidden', !state.isDemo || state.records.length === 0);
+      }
+      document.getElementById('clear-demo-btn').addEventListener('click', () => {
+        state.records = [];
+        state.isDemo = false;
+        persist();
+        renderAll();
+        setCatFace('happy', '清空完毕！快记下第一笔旅行开销吧～', true);
+        showToast('已清空示例，开始你的真账单 ✿', 'mint');
+      });
+
+      function renderHeaderRate() {
+        document.getElementById('header-rate-val').textContent = fmtVND(state.rate);
+        document.getElementById('rate-display-num').textContent = fmtVND(state.rate);
+        document.getElementById('rate-display-10k').textContent = (10000 / state.rate).toFixed(2);
+      }
+
+      function renderFormCurrency() {
+        const isVND = state.formCur === 'VND';
+        document.querySelectorAll('.cur-btn').forEach(b => b.classList.toggle('active', b.dataset.cur === state.formCur));
+        document.getElementById('form-cur-symbol').textContent = isVND ? '₫' : '¥';
+        document.getElementById('vnd-quick-keys').classList.toggle('hidden', !isVND);
+        updateFormPreview();
+      }
+      function updateFormPreview() {
+        const val = Number(document.getElementById('form-amount').value);
+        const el = document.getElementById('form-convert-preview');
+        if (!val || val <= 0) {
+          el.textContent = state.formCur === 'VND' ? '≈ ¥0.00' : '≈ 0 ₫';
+          return;
+        }
+        el.textContent = state.formCur === 'VND' ? `≈ ¥${fmtCNY(val / state.rate)}` : `≈ ${fmtVND(val * state.rate)} ₫`;
+      }
+
+      function renderNeedBtns() {
+        const isMust = state.formNeed === 'must';
+        const m = document.getElementById('need-btn-must');
+        const o = document.getElementById('need-btn-optional');
+        m.classList.toggle('must-active', isMust);
+        o.classList.toggle('opt-active', !isMust);
+        m.setAttribute('aria-pressed', String(isMust));
+        o.setAttribute('aria-pressed', String(!isMust));
+      }
+
+      function renderCatChips() {
+        const grid = document.getElementById('cat-grid');
+        grid.innerHTML = '';
+        CATEGORIES.forEach(c => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn-tap chip';
+          if (state.formCat === c.id) {
+            btn.style.backgroundColor = c.color;
+            btn.style.borderColor = 'transparent';
+            btn.style.color = '#fff';
+          }
+          btn.textContent = `${c.icon} ${c.name}`;
+          btn.addEventListener('click', () => { state.formCat = c.id; renderCatChips(); });
+          grid.appendChild(btn);
+        });
+      }
+
+      function renderCityChips() {
+        const wrap = document.getElementById('city-chips');
+        wrap.innerHTML = '';
+        allCities().forEach(city => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = state.formCity === city ? 'btn-tap chip btn-sky' : 'btn-tap chip';
+          if (state.formCity === city) btn.style.borderColor = 'transparent';
+          btn.textContent = city;
+          btn.addEventListener('click', () => { state.formCity = city; renderCityChips(); });
+          wrap.appendChild(btn);
+        });
+      }
+
+      document.querySelectorAll('.cur-btn').forEach(b => b.addEventListener('click', () => { state.formCur = b.dataset.cur; renderFormCurrency(); }));
+      document.getElementById('form-amount').addEventListener('input', updateFormPreview);
+      document.querySelectorAll('.vnd-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          const inp = document.getElementById('form-amount');
+          const mode = chip.dataset.vnd;
+          if (mode === 'clear') inp.value = '';
+          else if (mode === 'mul1000') {
+            const cur = Number(inp.value);
+            inp.value = cur > 0 ? String(Math.round(cur * 1000)) : '1000';
+          } else inp.value = mode;
+          updateFormPreview();
+        });
+      });
+
+      document.querySelectorAll('.need-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.formNeed = btn.dataset.need;
+          renderNeedBtns();
+          setCatFace(state.formNeed === 'optional' ? 'wink' : 'normal',
+            state.formNeed === 'optional' ? '偶尔小放纵也超开心～帮你标好「可省」啦！' : '嗯嗯，这是必要的花销，安心记下吧～');
+        });
+      });
+
+      document.getElementById('custom-city-toggle').addEventListener('click', () => {
+        const inp = document.getElementById('custom-city-input');
+        inp.classList.toggle('hidden');
+        if (!inp.classList.contains('hidden')) inp.focus();
+      });
+      document.getElementById('custom-city-input').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          const val = e.target.value.trim();
+          if (!val) return;
+          if (!allCities().includes(val)) { state.customCities.push(val); persist(); }
+          state.formCity = val;
+          e.target.value = '';
+          e.target.classList.add('hidden');
+          renderCityChips();
+        }
+      });
+
+      document.getElementById('expense-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const amtInput = document.getElementById('form-amount');
+        const amount = Number(amtInput.value);
+        if (!amount || amount <= 0) {
+          amtInput.focus();
+          setCatFace('normal', '咦，还没填金额喵～');
+          showToast('先输入金额哦');
+          return;
+        }
+        const customInp = document.getElementById('custom-city-input');
+        let city = state.formCity;
+        if (!customInp.classList.contains('hidden') && customInp.value.trim()) {
+          city = customInp.value.trim();
+          if (!allCities().includes(city)) state.customCities.push(city);
+          state.formCity = city;
+          customInp.value = '';
+          customInp.classList.add('hidden');
+        }
+        const rec = {
+          id: `r_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          amount, currency: state.formCur, cat: state.formCat, city, need: state.formNeed,
+          date: document.getElementById('form-date').value || todayStr(),
+          note: document.getElementById('form-note').value.trim()
+        };
+        state.records.unshift(rec);
+        state.isDemo = false;
+        persist();
+        amtInput.value = '';
+        document.getElementById('form-note').value = '';
+        updateFormPreview();
+        renderAll();
+        const rect = document.getElementById('form-submit-btn').getBoundingClientRect();
+        popHearts(rect.left + rect.width / 2, rect.top, ['✿', '♥', '✦']);
+        setCatFace('happy', rec.need === 'optional' ? '记好啦！放进「可省/不必要」小本本 🍬' : '记好啦！又一笔清爽旅行账单 🌱', true);
+        showToast('记账成功 ✿', rec.need === 'optional' ? 'berry' : 'mint');
+      });
+
+      function createRecordRow(rec, compact = false) {
+        const cat = getCat(rec.cat);
+        const isOpt = rec.need === 'optional';
+        const row = document.createElement('div');
+        row.className = 'rec-row';
+
+        const icon = document.createElement('div');
+        icon.className = 'rec-icon';
+        icon.style.backgroundColor = `${cat.color}26`;
+        icon.textContent = cat.icon;
+
+        const mid = document.createElement('div');
+        mid.className = 'rec-mid';
+        const title = document.createElement('div');
+        title.className = 'rec-title';
+        title.textContent = rec.note || cat.name;
+        const meta = document.createElement('div');
+        meta.className = 'rec-meta';
+        const loc = document.createElement('span');
+        loc.textContent = `${rec.city || '未填'} · ${cat.name}`;
+        const pill = document.createElement('button');
+        pill.type = 'button';
+        pill.className = `btn-tap tag-btn ${isOpt ? 'tint-berry' : 'tint-mint'}`;
+        pill.textContent = isOpt ? '可省' : '必须';
+        pill.addEventListener('click', () => {
+          rec.need = isOpt ? 'must' : 'optional';
+          persist();
+          renderAll();
+          showToast(rec.need === 'optional' ? '已标为「可省/不必要」' : '已改回「必须花」', rec.need === 'optional' ? 'berry' : 'mint');
+        });
+        meta.appendChild(loc);
+        meta.appendChild(pill);
+        mid.appendChild(title);
+        mid.appendChild(meta);
+
+        const right = document.createElement('div');
+        right.className = 'rec-right';
+        const cny = document.createElement('p');
+        cny.className = 'rec-cny';
+        cny.textContent = `¥${fmtCNY(toCNY(rec))}`;
+        const vnd = document.createElement('p');
+        vnd.className = 'rec-vnd';
+        vnd.textContent = `${fmtVND(toVND(rec))}₫`;
+        right.appendChild(cny);
+        right.appendChild(vnd);
+
+        row.appendChild(icon);
+        row.appendChild(mid);
+        row.appendChild(right);
+
+        if (!compact) {
+          const del = document.createElement('button');
+          del.type = 'button';
+          del.className = 'btn-tap del-btn';
+          del.setAttribute('aria-label', '删除记录');
+          del.textContent = '×';
+          del.addEventListener('click', () => {
+            state.records = state.records.filter(r => r.id !== rec.id);
+            persist();
+            renderAll();
+            showToast('已删除一条记录');
+          });
+          row.appendChild(del);
+        }
+        return row;
+      }
+
+      function renderRecent() {
+        const total = state.records.reduce((s, r) => s + toCNY(r), 0);
+        document.getElementById('mini-total-badge').textContent = `共 ¥${total >= 1000 ? Math.round(total) : fmtCNY(total)}`;
+        const wrap = document.getElementById('recent-list');
+        wrap.innerHTML = '';
+        if (state.records.length === 0) {
+          const p = document.createElement('p');
+          p.className = 'text-xs muted';
+          p.style.textAlign = 'center';
+          p.style.padding = '8px 0';
+          p.textContent = '还没有记录，写下第一笔开启旅行小账本～';
+          wrap.appendChild(p);
+          return;
+        }
+        state.records.slice(0, 3).forEach(r => wrap.appendChild(createRecordRow(r, true)));
+      }
+
+      // 换算逻辑
+      function renderConverter() {
+        const isVNDTop = state.convDir === 'VND_TO_CNY';
+        document.getElementById('conv-top-label').textContent = isVNDTop ? '越南盾 VND' : '人民币 RMB';
+        document.getElementById('conv-top-flag').textContent = isVNDTop ? '🇻🇳' : '🇨🇳';
+        document.getElementById('conv-top-sym').textContent = isVNDTop ? '₫' : '¥';
+        document.getElementById('conv-bot-label').textContent = isVNDTop ? '人民币 RMB' : '越南盾 VND';
+        document.getElementById('conv-bot-flag').textContent = isVNDTop ? '🇨🇳' : '🇻🇳';
+        document.getElementById('conv-bot-sym').textContent = isVNDTop ? '¥' : '₫';
+
+        const qRow = document.getElementById('conv-quick-row');
+        qRow.innerHTML = '';
+        const presets = isVNDTop
+          ? [{ l: '10k', v: 10000 }, { l: '50k', v: 50000 }, { l: '100k', v: 100000 }, { l: '200k', v: 200000 }, { l: '500k', v: 500000 }, { l: '100万', v: 1000000 }]
+          : [{ l: '¥10', v: 10 }, { l: '¥50', v: 50 }, { l: '¥100', v: 100 }, { l: '¥500', v: 500 }, { l: '¥1000', v: 1000 }];
+        presets.forEach(p => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn-tap chip tabular';
+          btn.textContent = p.l;
+          btn.addEventListener('click', () => {
+            document.getElementById('conv-top-input').value = String(p.v);
+            updateConvOutput();
+          });
+          qRow.appendChild(btn);
+        });
+        updateConvOutput();
+        renderCheatGrid();
+      }
+      function updateConvOutput() {
+        const val = Number(document.getElementById('conv-top-input').value) || 0;
+        document.getElementById('conv-bot-output').textContent = state.convDir === 'VND_TO_CNY' ? fmtCNY(val / state.rate) : fmtVND(val * state.rate);
+      }
+      function renderCheatGrid() {
+        const grid = document.getElementById('price-cheat-grid');
+        grid.innerHTML = '';
+        [
+          { vnd: 10000, tag: '矿泉水 / 小零食' },
+          { vnd: 20000, tag: '法棍 / 路边茶' },
+          { vnd: 50000, tag: '冰咖啡 / 简餐' },
+          { vnd: 100000, tag: '河粉 / 短途打车' },
+          { vnd: 200000, tag: '双人小吃 / 纪念品' },
+          { vnd: 500000, tag: '特色大餐 / 体验' }
+        ].forEach(it => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn-tap cheat-btn';
+          const top = document.createElement('div');
+          top.className = 'row-between tabular';
+          const l = document.createElement('span');
+          l.className = 'text-xs fw-heavy';
+          l.textContent = `${it.vnd / 1000}k ₫`;
+          const r = document.createElement('span');
+          r.className = 'text-xs fw-heavy';
+          r.style.color = 'var(--sky-2)';
+          r.textContent = `¥${fmtCNY(it.vnd / state.rate)}`;
+          top.appendChild(l);
+          top.appendChild(r);
+          const d = document.createElement('p');
+          d.className = 'text-xs muted';
+          d.style.marginTop = '3px';
+          d.textContent = it.tag;
+          btn.appendChild(top);
+          btn.appendChild(d);
+          btn.addEventListener('click', () => {
+            state.convDir = 'VND_TO_CNY';
+            document.getElementById('conv-top-input').value = String(it.vnd);
+            renderConverter();
+          });
+          grid.appendChild(btn);
+        });
+      }
+
+      document.getElementById('conv-top-input').addEventListener('input', updateConvOutput);
+      document.getElementById('conv-swap-btn').addEventListener('click', (e) => {
+        const b = e.currentTarget;
+        b.classList.remove('spin-once');
+        void b.offsetWidth;
+        b.classList.add('spin-once');
+        const oldVal = Number(document.getElementById('conv-top-input').value) || 0;
+        if (state.convDir === 'VND_TO_CNY') {
+          state.convDir = 'CNY_TO_VND';
+          document.getElementById('conv-top-input').value = oldVal > 0 ? String(Math.round((oldVal / state.rate) * 100) / 100) : '100';
+        } else {
+          state.convDir = 'VND_TO_CNY';
+          document.getElementById('conv-top-input').value = oldVal > 0 ? String(Math.round(oldVal * state.rate)) : '100000';
+        }
+        renderConverter();
+      });
+      document.getElementById('conv-to-add-btn').addEventListener('click', () => {
+        const raw = Number(document.getElementById('conv-top-input').value);
+        if (!raw || raw <= 0) { showToast('先输入要换算的金额哦'); return; }
+        state.formCur = state.convDir === 'VND_TO_CNY' ? 'VND' : 'CNY';
+        document.getElementById('form-amount').value = String(raw);
+        renderFormCurrency();
+        switchTab('add');
+        setCatFace('happy', '金额已经帮你填好啦，选个分类就能记～', true);
+      });
+      document.getElementById('rate-edit-toggle').addEventListener('click', () => {
+        const box = document.getElementById('rate-edit-box');
+        box.classList.toggle('hidden');
+        document.getElementById('rate-custom-input').value = String(state.rate);
+      });
+      document.getElementById('rate-save-btn').addEventListener('click', () => {
+        const val = Number(document.getElementById('rate-custom-input').value);
+        if (!val || val < 100 || val > 20000) { showToast('请输入合理的汇率数值'); return; }
+        state.rate = val;
+        persist();
+        renderAll();
+        document.getElementById('rate-edit-box').classList.add('hidden');
+        showToast(`汇率已更新：¥1 = ${fmtVND(val)}₫`, 'sky');
+      });
+      document.getElementById('rate-reset-btn').addEventListener('click', () => {
+        state.rate = DEFAULT_RATE;
+        persist();
+        renderAll();
+        document.getElementById('rate-edit-box').classList.add('hidden');
+        showToast('已恢复参考汇率', 'sky');
+      });
+
+      // 明细页
+      function renderList() {
+        const sel = document.getElementById('list-city-filter');
+        const used = [...new Set(state.records.map(r => r.city || '未填'))];
+        const prev = sel.value;
+        sel.innerHTML = '<option value="all">全部地点</option>';
+        used.forEach(c => {
+          const opt = document.createElement('option');
+          opt.value = c;
+          opt.textContent = c;
+          sel.appendChild(opt);
+        });
+        sel.value = used.includes(prev) ? prev : 'all';
+        state.listFilterCity = sel.value;
+
+        document.querySelectorAll('.lf-btn').forEach(b => {
+          const active = b.dataset.lf === state.listFilterNeed;
+          b.className = 'lf-btn btn-tap chip';
+          if (active) {
+            b.classList.add(b.dataset.lf === 'must' ? 'btn-mint' : b.dataset.lf === 'optional' ? 'btn-berry' : 'btn-peach');
+            b.style.borderColor = 'transparent';
+          }
+        });
+
+        const kw = state.listSearch.trim().toLowerCase();
+        const filtered = state.records.filter(r => {
+          if (state.listFilterNeed !== 'all' && r.need !== state.listFilterNeed) return false;
+          if (state.listFilterCity !== 'all' && (r.city || '未填') !== state.listFilterCity) return false;
+          if (kw && !`${r.note || ''} ${getCat(r.cat).name} ${r.city || ''}`.toLowerCase().includes(kw)) return false;
+          return true;
+        });
+
+        document.getElementById('list-count-text').textContent = `${filtered.length} 笔`;
+        const wrap = document.getElementById('ledger-groups');
+        wrap.innerHTML = '';
+        document.getElementById('ledger-empty').classList.toggle('hidden', filtered.length > 0);
+
+        const groups = {};
+        filtered.forEach(r => {
+          const d = r.date || todayStr();
+          (groups[d] = groups[d] || []).push(r);
+        });
+
+        Object.keys(groups).sort((a, b) => b.localeCompare(a)).forEach(date => {
+          const items = groups[date];
+          const daySum = items.reduce((s, r) => s + toCNY(r), 0);
+          const card = document.createElement('div');
+          card.className = 'card stack-sm';
+          const head = document.createElement('div');
+          head.className = 'row-between tabular';
+          head.style.padding = '0 2px';
+          const dl = document.createElement('span');
+          dl.className = 'text-xs fw-heavy';
+          dl.textContent = date;
+          const dr = document.createElement('span');
+          dr.className = 'text-xs fw-bold muted';
+          dr.textContent = `当日 ¥${fmtCNY(daySum)}`;
+          head.appendChild(dl);
+          head.appendChild(dr);
+          card.appendChild(head);
+          items.forEach(r => card.appendChild(createRecordRow(r, false)));
+          wrap.appendChild(card);
+        });
+      }
+      document.getElementById('list-search').addEventListener('input', (e) => { state.listSearch = e.target.value; renderList(); });
+      document.getElementById('list-city-filter').addEventListener('change', (e) => { state.listFilterCity = e.target.value; renderList(); });
+      document.querySelectorAll('.lf-btn').forEach(b => b.addEventListener('click', () => { state.listFilterNeed = b.dataset.lf; renderList(); }));
+
+      // 统计页
+      function computeStats() {
+        const totalCNY = state.records.reduce((s, r) => s + toCNY(r), 0);
+        const totalVND = state.records.reduce((s, r) => s + toVND(r), 0);
+        const days = new Set(state.records.map(r => r.date || todayStr())).size;
+        const mustRecs = state.records.filter(r => r.need !== 'optional');
+        const optRecs = state.records.filter(r => r.need === 'optional');
+        const mustCNY = mustRecs.reduce((s, r) => s + toCNY(r), 0);
+        const optCNY = optRecs.reduce((s, r) => s + toCNY(r), 0);
+
+        const catMap = {}, cityMap = {}, dayMap = {};
+        state.records.forEach(r => {
+          const cny = toCNY(r);
+          catMap[r.cat] = catMap[r.cat] || { id: r.cat, count: 0, cny: 0 };
+          catMap[r.cat].count++; catMap[r.cat].cny += cny;
+          const city = r.city || '未填';
+          cityMap[city] = cityMap[city] || { city, count: 0, cny: 0 };
+          cityMap[city].count++; cityMap[city].cny += cny;
+          const d = r.date || todayStr();
+          dayMap[d] = (dayMap[d] || 0) + cny;
+        });
+        return {
+          totalCNY, totalVND, days, mustRecs, optRecs, mustCNY, optCNY,
+          catRows: Object.values(catMap).sort((a, b) => b.cny - a.cny),
+          cityRows: Object.values(cityMap).sort((a, b) => b.cny - a.cny),
+          dayRows: Object.keys(dayMap).sort().map(date => ({ date, cny: dayMap[date] })),
+          optSorted: [...optRecs].sort((a, b) => toCNY(b) - toCNY(a)),
+          top3: [...state.records].sort((a, b) => toCNY(b) - toCNY(a)).slice(0, 3)
+        };
+      }
+
+      function renderDonut(catRows, totalCNY) {
+        const svg = document.getElementById('cat-donut');
+        const legend = document.getElementById('cat-legend');
+        svg.innerHTML = ''; legend.innerHTML = '';
+        const ns = 'http://www.w3.org/2000/svg';
+        const r = 42, circ = 2 * Math.PI * r;
+        const bg = document.createElementNS(ns, 'circle');
+        bg.setAttribute('cx', '60'); bg.setAttribute('cy', '60'); bg.setAttribute('r', String(r));
+        bg.setAttribute('fill', 'none'); bg.setAttribute('stroke', 'var(--border)'); bg.setAttribute('stroke-width', '16');
+        svg.appendChild(bg);
+        if (totalCNY <= 0) {
+          const t = document.createElementNS(ns, 'text');
+          t.setAttribute('x', '60'); t.setAttribute('y', '64'); t.setAttribute('text-anchor', 'middle');
+          t.setAttribute('fill', 'var(--muted)'); t.setAttribute('font-size', '12'); t.setAttribute('font-weight', '700');
+          t.textContent = '暂无数据';
+          svg.appendChild(t);
+          return;
+        }
+        let offset = 0;
+        catRows.forEach((row, idx) => {
+          const cat = getCat(row.id);
+          const frac = row.cny / totalCNY;
+          const seg = document.createElementNS(ns, 'circle');
+          seg.setAttribute('cx', '60'); seg.setAttribute('cy', '60'); seg.setAttribute('r', String(r));
+          seg.setAttribute('fill', 'none'); seg.setAttribute('stroke', cat.color); seg.setAttribute('stroke-width', '16');
+          seg.setAttribute('stroke-dasharray', `${frac * circ} ${circ}`);
+          seg.setAttribute('stroke-dashoffset', `${-offset}`);
+          seg.setAttribute('transform', 'rotate(-90 60 60)');
+          svg.appendChild(seg);
+          offset += frac * circ;
+
+          if (idx < 4) {
+            const line = document.createElement('div');
+            line.className = 'row-between';
+            const left = document.createElement('span');
+            left.style.cssText = 'display:flex;align-items:center;gap:6px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700';
+            const dot = document.createElement('span');
+            dot.style.cssText = `width:9px;height:9px;border-radius:50%;flex-shrink:0;background:${cat.color}`;
+            left.appendChild(dot);
+            left.appendChild(document.createTextNode(`${cat.icon} ${cat.name}`));
+            const pct = document.createElement('span');
+            pct.className = 'muted fw-bold tabular';
+            pct.textContent = `${(frac * 100).toFixed(1)}%`;
+            line.appendChild(left);
+            line.appendChild(pct);
+            legend.appendChild(line);
+          }
+        });
+        const t1 = document.createElementNS(ns, 'text');
+        t1.setAttribute('x', '60'); t1.setAttribute('y', '58'); t1.setAttribute('text-anchor', 'middle');
+        t1.setAttribute('fill', 'var(--muted)'); t1.setAttribute('font-size', '12'); t1.textContent = '分类';
+        const t2 = document.createElementNS(ns, 'text');
+        t2.setAttribute('x', '60'); t2.setAttribute('y', '74'); t2.setAttribute('text-anchor', 'middle');
+        t2.setAttribute('fill', 'var(--fg)'); t2.setAttribute('font-size', '13'); t2.setAttribute('font-weight', '800'); t2.textContent = `${catRows.length} 类`;
+        svg.appendChild(t1); svg.appendChild(t2);
+      }
+
+      function renderStats() {
+        const s = computeStats();
+        document.getElementById('st-total-cny').textContent = `¥${fmtCNY(s.totalCNY)}`;
+        document.getElementById('st-total-vnd').textContent = `约 ${fmtVND(s.totalVND)} ₫（¥1 = ${fmtVND(state.rate)}₫）`;
+        document.getElementById('st-count').textContent = `${state.records.length} 笔`;
+        document.getElementById('st-days').textContent = `${s.days} 天`;
+        document.getElementById('st-avg').textContent = `¥${s.days ? fmtCNY(s.totalCNY / s.days) : '0'}`;
+
+        const mustPct = s.totalCNY > 0 ? (s.mustCNY / s.totalCNY) * 100 : 0;
+        const optPct = s.totalCNY > 0 ? (s.optCNY / s.totalCNY) * 100 : 0;
+        document.getElementById('bar-must').style.width = s.totalCNY > 0 ? `${mustPct}%` : '50%';
+        document.getElementById('bar-opt').style.width = s.totalCNY > 0 ? `${optPct}%` : '50%';
+        document.getElementById('st-opt-pct-pill').textContent = `可省占 ${optPct.toFixed(1)}%`;
+        document.getElementById('st-must-cny').textContent = `¥${fmtCNY(s.mustCNY)}`;
+        document.getElementById('st-must-meta').textContent = `${s.mustRecs.length} 笔 · ${mustPct.toFixed(1)}%`;
+        document.getElementById('st-opt-cny').textContent = `¥${fmtCNY(s.optCNY)}`;
+        document.getElementById('st-opt-meta').textContent = `${s.optRecs.length} 笔 · ${optPct.toFixed(1)}%`;
+
+        const mood = document.getElementById('st-mood-badge');
+        const comment = document.getElementById('st-cat-comment');
+        if (s.totalCNY === 0) {
+          mood.className = 'tint-honey'; mood.textContent = '🐾 等你开记';
+          comment.textContent = '记几笔后，米糕会帮你算出消费占比和哪些可以省下来～';
+        } else if (optPct <= 20) {
+          mood.className = 'tint-mint'; mood.textContent = '🌱 理性小能手';
+          comment.textContent = `米糕点赞！你把 ${mustPct.toFixed(1)}% 都花在了必要的地方，只有少量小放纵，超克制喵～`;
+        } else if (optPct <= 40) {
+          mood.className = 'tint-honey'; mood.textContent = '🐱 开心刚刚好';
+          comment.textContent = `旅行就是要快乐呀～可省消费约 ¥${fmtCNY(s.optCNY)}（占 ${optPct.toFixed(1)}%），张弛有度！`;
+        } else {
+          mood.className = 'tint-berry'; mood.textContent = '🍬 快乐购物喵';
+          comment.textContent = `哇，有 ${optPct.toFixed(1)}%（¥${fmtCNY(s.optCNY)}）是「可省/不必要」消费哦！可以看看下面的清单，下次旅行参考～`;
+        }
+
+        renderDonut(s.catRows, s.totalCNY);
+        const catBody = document.getElementById('cat-table-body');
+        catBody.innerHTML = '';
+        if (!s.catRows.length) catBody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--muted)">暂无数据</td></tr>';
+        else s.catRows.forEach(row => {
+          const cat = getCat(row.id);
+          const pct = s.totalCNY > 0 ? (row.cny / s.totalCNY) * 100 : 0;
+          const tr = document.createElement('tr');
+          const td1 = document.createElement('td'); td1.className = 'fw-bold'; td1.textContent = `${cat.icon} ${cat.name}`;
+          const td2 = document.createElement('td'); td2.className = 'num muted'; td2.textContent = `${row.count}`;
+          const td3 = document.createElement('td'); td3.className = 'num fw-heavy'; td3.textContent = fmtCNY(row.cny);
+          const td4 = document.createElement('td'); td4.className = 'num';
+          const pill = document.createElement('span');
+          pill.style.cssText = `display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;color:#fff;background:${cat.color}`;
+          pill.textContent = `${pct.toFixed(1)}%`;
+          td4.appendChild(pill);
+          tr.append(td1, td2, td3, td4);
+          catBody.appendChild(tr);
+        });
+
+        const cityBody = document.getElementById('city-table-body');
+        cityBody.innerHTML = '';
+        if (!s.cityRows.length) cityBody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--muted)">暂无数据</td></tr>';
+        else s.cityRows.forEach(row => {
+          const pct = s.totalCNY > 0 ? (row.cny / s.totalCNY) * 100 : 0;
+          const tr = document.createElement('tr');
+          const td1 = document.createElement('td'); td1.className = 'fw-bold'; td1.textContent = row.city;
+          const td2 = document.createElement('td'); td2.className = 'num muted'; td2.textContent = `${row.count}`;
+          const td3 = document.createElement('td'); td3.className = 'num fw-heavy'; td3.textContent = fmtCNY(row.cny);
+          const td4 = document.createElement('td'); td4.className = 'num fw-bold'; td4.style.color = 'var(--sky-2)'; td4.textContent = `${pct.toFixed(1)}%`;
+          tr.append(td1, td2, td3, td4);
+          cityBody.appendChild(tr);
+        });
+
+        document.getElementById('opt-list-sum').textContent = `共 ¥${fmtCNY(s.optCNY)}`;
+        const optBody = document.getElementById('opt-table-body');
+        optBody.innerHTML = '';
+        document.getElementById('opt-table-wrap').classList.toggle('hidden', !s.optSorted.length);
+        document.getElementById('opt-empty-hint').classList.toggle('hidden', s.optSorted.length > 0);
+        s.optSorted.forEach(r => {
+          const cat = getCat(r.cat);
+          const tr = document.createElement('tr');
+          const td1 = document.createElement('td');
+          const t = document.createElement('div'); t.className = 'text-xs fw-bold'; t.textContent = `${cat.icon} ${r.note || cat.name}`;
+          const m = document.createElement('div'); m.className = 'text-xs muted tabular'; m.textContent = `${r.city || '未填'} · ${r.date}`;
+          td1.append(t, m);
+          const td2 = document.createElement('td'); td2.className = 'num fw-heavy'; td2.style.color = 'var(--berry-2)'; td2.textContent = `¥${fmtCNY(toCNY(r))}`;
+          const td3 = document.createElement('td'); td3.className = 'num';
+          const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'btn-tap tag-btn tint-mint'; btn.textContent = '变必须';
+          btn.addEventListener('click', () => { r.need = 'must'; persist(); renderAll(); showToast('已改为「必须花的」', 'mint'); });
+          td3.appendChild(btn);
+          tr.append(td1, td2, td3);
+          optBody.appendChild(tr);
+        });
+
+        const dailyWrap = document.getElementById('daily-bars');
+        dailyWrap.innerHTML = '';
+        const maxDay = Math.max(1, ...s.dayRows.map(d => d.cny));
+        if (!s.dayRows.length) dailyWrap.innerHTML = '<p class="text-xs muted" style="text-align:center">暂无数据</p>';
+        else s.dayRows.forEach(d => {
+          const line = document.createElement('div'); line.className = 'day-line';
+          const lbl = document.createElement('span'); lbl.className = 'muted fw-bold tabular'; lbl.style.width = '54px'; lbl.textContent = d.date.slice(5);
+          const trk = document.createElement('div'); trk.className = 'day-track';
+          const fill = document.createElement('div'); fill.className = 'day-fill'; fill.style.width = `${Math.max(4, (d.cny / maxDay) * 100)}%`;
+          trk.appendChild(fill);
+          const val = document.createElement('span'); val.className = 'fw-heavy tabular'; val.style.cssText = 'width:68px;text-align:right'; val.textContent = `¥${fmtCNY(d.cny)}`;
+          line.append(lbl, trk, val);
+          dailyWrap.appendChild(line);
+        });
+
+        const topWrap = document.getElementById('top3-list');
+        topWrap.innerHTML = '';
+        if (!s.top3.length) topWrap.innerHTML = '<p class="text-xs muted" style="text-align:center">暂无数据</p>';
+        else ['🥇', '🥈', '🥉'].forEach((medal, idx) => {
+          const r = s.top3[idx]; if (!r) return;
+          const row = document.createElement('div');
+          row.className = 'row-between';
+          row.style.cssText = 'padding:9px 12px;border-radius:14px;background:var(--bg);border:1px solid var(--border);font-size:12px';
+          const l = document.createElement('span'); l.className = 'fw-bold'; l.style.cssText = 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
+          l.textContent = `${medal} ${r.note || getCat(r.cat).name}（${r.city || '未填'}）`;
+          const rv = document.createElement('span'); rv.className = 'fw-heavy tabular'; rv.textContent = `¥${fmtCNY(toCNY(r))}`;
+          row.append(l, rv);
+          topWrap.appendChild(row);
+        });
+      }
+
+      function buildTextSummary() {
+        const s = computeStats();
+        const mustPct = s.totalCNY > 0 ? ((s.mustCNY / s.totalCNY) * 100).toFixed(1) : '0.0';
+        const optPct = s.totalCNY > 0 ? ((s.optCNY / s.totalCNY) * 100).toFixed(1) : '0.0';
+        const lines = [
+          '【小盾记 · 越南旅行花费总结】',
+          `参考汇率：1 RMB = ${fmtVND(state.rate)} VND`,
+          `总花费：¥${fmtCNY(s.totalCNY)}（约 ${fmtVND(s.totalVND)}₫）｜共 ${state.records.length} 笔｜${s.days} 天｜日均 ¥${s.days ? fmtCNY(s.totalCNY / s.days) : '0.00'}`,
+          '',
+          `• 必须消费：¥${fmtCNY(s.mustCNY)}（${mustPct}%，${s.mustRecs.length} 笔）`,
+          `• 不必要/可省消费：¥${fmtCNY(s.optCNY)}（${optPct}%，${s.optRecs.length} 笔）`,
+          '',
+          '【按分类占比】',
+          ...s.catRows.map(r => `- ${getCat(r.id).name}：¥${fmtCNY(r.cny)}（${s.totalCNY > 0 ? ((r.cny / s.totalCNY) * 100).toFixed(1) : '0.0'}%，${r.count} 笔）`),
+          '',
+          '【按地点占比】',
+          ...s.cityRows.map(r => `- ${r.city}：¥${fmtCNY(r.cny)}（${s.totalCNY > 0 ? ((r.cny / s.totalCNY) * 100).toFixed(1) : '0.0'}%，${r.count} 笔）`)
+        ];
+        if (s.optSorted.length) {
+          lines.push('', '【不必要/可省消费清单】');
+          s.optSorted.forEach(r => lines.push(`- ${r.date}｜${r.city || '未填'}｜${r.note || getCat(r.cat).name}：¥${fmtCNY(toCNY(r))}（${fmtVND(toVND(r))}₫）`));
+        }
+        return lines.join('\n');
+      }
+
+      document.getElementById('copy-report-btn').addEventListener('click', async () => {
+        if (!state.records.length) { showToast('还没有可总结的账单哦'); return; }
+        try {
+          await navigator.clipboard.writeText(buildTextSummary());
+          showToast('文字总结已复制 📋', 'mint');
+        } catch { showToast('复制受限，可改用导出 CSV', 'sky'); }
+      });
+
+      document.getElementById('export-csv-btn').addEventListener('click', () => {
+        if (!state.records.length) { showToast('还没有可导出的账单哦'); return; }
+        const header = ['日期', '地点', '分类', '是否必要', '备注', '原始金额', '原始币种', '折合人民币(RMB)', '折合越南盾(VND)'];
+        const esc = v => `"${String(v).replace(/"/g, '""')}"`;
+        const rows = state.records.map(r => [r.date, r.city || '未填', getCat(r.cat).name, r.need === 'optional' ? '不必要/可省' : '必须', r.note || '', r.amount, r.currency, toCNY(r).toFixed(2), Math.round(toVND(r))].map(esc).join(','));
+        const blob = new Blob(['\uFEFF' + [header.map(esc).join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = url; a.download = `越南旅行账单_${todayStr()}.csv`;
+        document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+        showToast('CSV 表格已生成 📑', 'mint');
+      });
+
+      document.getElementById('reset-all-btn').addEventListener('click', () => {
+        openConfirm('确定要清空全部账单记录吗？清空后无法恢复哦～', () => {
+          state.records = []; state.isDemo = false; persist(); renderAll();
+          showToast('已全部清空，随时重新开始');
+        });
+      });
+
+      // PWA 安装提示与 Service Worker 注册
+      let deferredPrompt = null;
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        document.getElementById('install-pwa-btn').classList.remove('hidden');
+      });
+      document.getElementById('install-pwa-btn').addEventListener('click', async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        document.getElementById('install-pwa-btn').classList.add('hidden');
+      });
+
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+
+      function renderAll() {
+        renderHeaderRate();
+        renderDemoBanner();
+        renderRecent();
+        renderCityChips();
+        if (state.activeTab === 'list') renderList();
+        if (state.activeTab === 'stats') renderStats();
+        if (state.activeTab === 'conv') renderConverter();
+      }
+
+      document.getElementById('form-date').value = todayStr();
+      renderFormCurrency();
+      renderNeedBtns();
+      renderCatChips();
+      renderAll();
+      switchTab('add');
+    })();
+  </script>
+</body>
+</html>
